@@ -1,0 +1,60 @@
+{
+  "@@locale": "en",
+  "appTitle": "E-Com Wholesaler Directory",
+  "@appTitle": {
+    "description": "Title of the application"
+  },
+  "searchHint": "Search products (e.g. kurtis, sarees, electronics)...",
+  "sortByPriceLowToHigh": "Price: Low to High",
+  "sortByPriceHighToLow": "Price: High to Low",
+  "sortByNearest": "Nearest First",
+  "priceRange": "Price Range: Up to ₹{maxPrice}",
+  "@priceRange": {
+    "placeholders": {
+      "maxPrice": {
+        "type": "String"
+      }
+    }
+  },
+  "viewOnMap": "View on Map",
+  "offlineBanner": "You are offline – showing cached data",
+  "adminLoginTitle": "Admin Sign In",
+  "adminLoginSub": "Only authorized admins can manage wholesale catalogs for Meesho, Amazon, and Flipkart sellers.",
+  "emailLabel": "Email Address",
+  "passwordLabel": "Password",
+  "loginButton": "Log In",
+  "logoutButton": "Log Out",
+  "addWholesalerTitle": "Add Wholesaler",
+  "editWholesalerTitle": "Edit Wholesaler",
+  "nameLabel": "Wholesaler Name",
+  "phoneLabel": "Phone Number",
+  "addressLabel": "Address",
+  "saveButton": "Save Wholesaler",
+  "deleteButton": "Delete Wholesaler",
+  "productsOfferedSection": "Products Offered",
+  "addProductButton": "Add Product Offering",
+  "selectProductLabel": "Select Product",
+  "priceLabel": "Price (₹)",
+  "unitLabel": "Unit (e.g. kg, piece, box)",
+  "errorRequiredField": "This field is required",
+  "errorInvalidEmail": "Enter a valid email",
+  "errorInvalidPhone": "Enter a valid phone number",
+  "errorInvalidPrice": "Enter a valid price",
+  "myLocation": "My Location",
+  "wholesalerDetailsTitle": "Wholesaler Details",
+  "distanceKm": "{distance} km",
+  "@distanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "locationPermissionDenied": "Location permission denied",
+  "noProductsFound": "No products match your search",
+  "noWholesalersFound": "No wholesalers found for this product",
+  "deleteConfirmTitle": "Delete Wholesaler?",
+  "deleteConfirmMessage": "Are you sure you want to delete this wholesaler? All related prices will be removed.",
+  "cancel": "Cancel",
+  "delete": "Delete"
+}
