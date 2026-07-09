@@ -37,3 +37,8 @@ local.properties
 *.apk
 *.ap_
 *.dex
+
+# Python venv & scraped data
+scratch/.venv/
+scraped_*.json
+.env
