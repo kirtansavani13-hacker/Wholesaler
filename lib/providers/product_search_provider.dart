@@ -179,6 +179,23 @@ class ProductSearchProvider extends ChangeNotifier {
     return _ParseResult(products, prices, phone, address);
   }
 
+  Future<http.Response> _fetchWithProxy(String targetUrl) async {
+    final encoded = Uri.encodeComponent(targetUrl);
+    final localProxyUrl = 'http://localhost:8081/proxy?url=$encoded';
+    final publicProxyUrl = 'https://api.allorigins.win/raw?url=$encoded';
+
+    try {
+      final response = await http.get(Uri.parse(localProxyUrl)).timeout(const Duration(seconds: 5));
+      if (response.statusCode == 200) {
+        return response;
+      }
+    } catch (e) {
+      debugPrint("Local proxy not running or failed, falling back to public: $e");
+    }
+
+    return await http.get(Uri.parse(publicProxyUrl)).timeout(const Duration(seconds: 12));
+  }
+
   /// Fetches ALL products from a public Telegram channel using pagination.
   Future<String?> fetchAndLoadTelegramChannel(String channelHandle) async {
     String channelName = channelHandle.trim();
@@ -221,17 +238,18 @@ class ProductSearchProvider extends ChangeNotifier {
             ? 'https://t.me/s/$channelName'
             : 'https://t.me/s/$channelName?before=$beforeId';
 
-        final proxyUrl = Uri.parse('https://api.allorigins.win/raw?url=${Uri.encodeComponent(urlStr)}');
-
         http.Response response;
         try {
-          response = await http.get(proxyUrl).timeout(const Duration(seconds: 10));
+          response = await _fetchWithProxy(urlStr);
         } catch (e) {
           debugPrint("Page ${page + 1} fetch error: $e");
           break;
         }
 
-        if (response.statusCode != 200) break;
+        if (response.statusCode != 200) {
+          debugPrint("Failed to fetch page ${page + 1} with status: ${response.statusCode}");
+          break;
+        }
 
         final document = parse(response.body);
 

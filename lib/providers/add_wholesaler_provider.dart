@@ -147,6 +147,23 @@ class AddWholesalerProvider extends ChangeNotifier {
     }
   }
 
+  Future<http.Response> _fetchWithProxy(String targetUrl) async {
+    final encoded = Uri.encodeComponent(targetUrl);
+    final localProxyUrl = 'http://localhost:8081/proxy?url=$encoded';
+    final publicProxyUrl = 'https://api.allorigins.win/raw?url=$encoded';
+
+    try {
+      final response = await http.get(Uri.parse(localProxyUrl)).timeout(const Duration(seconds: 5));
+      if (response.statusCode == 200) {
+        return response;
+      }
+    } catch (e) {
+      debugPrint("Local proxy not running or failed, falling back to public: $e");
+    }
+
+    return await http.get(Uri.parse(publicProxyUrl)).timeout(const Duration(seconds: 12));
+  }
+
   /// Live fetches and parses products from a Telegram channel via a CORS proxy.
   Future<Map<String, dynamic>?> importTelegramChannel(String url) async {
     _isLoading = true;
@@ -163,8 +180,7 @@ class AddWholesalerProvider extends ChangeNotifier {
       }
 
       if (channelName.isNotEmpty) {
-        final proxyUrl = Uri.parse('https://api.allorigins.win/raw?url=https://t.me/s/$channelName');
-        final response = await http.get(proxyUrl).timeout(const Duration(seconds: 8));
+        final response = await _fetchWithProxy('https://t.me/s/$channelName');
 
         if (response.statusCode == 200) {
           final document = parse(response.body);
