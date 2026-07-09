@@ -27,6 +27,41 @@ class FirestoreService {
     });
   }
 
+  Stream<List<Price>> streamAllPrices() {
+    if (Firebase.apps.isEmpty) {
+      Timer.run(() => _pricesController.add(_mockPrices));
+      return _pricesController.stream;
+    }
+    return _db!.collection('prices').snapshots().asyncMap((pricesSnapshot) async {
+      final List<Price> joinedPrices = [];
+      for (final doc in pricesSnapshot.docs) {
+        try {
+          final price = Price.fromFirestore(doc);
+          final wholesalerDoc = await price.wholesalerRef.get();
+          if (wholesalerDoc.exists) {
+            final wholesaler = Wholesaler.fromFirestore(wholesalerDoc);
+            joinedPrices.add(price.copyWith(wholesaler: wholesaler));
+          }
+        } catch (e) {
+          print("Error fetching wholesaler for price: $e");
+        }
+      }
+      return joinedPrices;
+    });
+  }
+
+  void setMockData({
+    required List<Product> products,
+    required List<Wholesaler> wholesalers,
+    required List<Price> prices,
+  }) {
+    _mockProducts = products;
+    _mockWholesalers = wholesalers;
+    _mockPrices = prices;
+    _productsController.add(_mockProducts);
+    _pricesController.add(_mockPrices);
+  }
+
   /// Searches products in Firestore that start with the query text (case-insensitive simulation)
   Future<List<Product>> searchProducts(String query) async {
     if (Firebase.apps.isEmpty) {

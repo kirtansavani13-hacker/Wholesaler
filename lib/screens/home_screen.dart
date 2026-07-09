@@ -25,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedLocation = 'Katargam (Surat)';
   final Set<String> _favoritedProductIds = {};
   final _searchController = TextEditingController();
+  final _telegramHandleController = TextEditingController(text: 'SAHAJANANDSALESSURAT');
 
   final List<String> _categories = [
     'All Products',
@@ -39,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _telegramHandleController.dispose();
     super.dispose();
   }
 
@@ -232,6 +234,69 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
+          // Telegram channel handle fetch input
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 8.0),
+            child: Card(
+              color: Colors.blue[50],
+              elevation: 0.5,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                child: Row(
+                  children: [
+                    const Icon(Icons.telegram, color: Colors.blue, size: 24),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _telegramHandleController,
+                        style: const TextStyle(fontSize: 13),
+                        decoration: const InputDecoration(
+                          hintText: "Enter Telegram channel handle",
+                          border: InputBorder.none,
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    searchProvider.isFetchingLive
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : TextButton(
+                            onPressed: () async {
+                              final handle = _telegramHandleController.text.trim();
+                              if (handle.isEmpty) return;
+                              final err = await searchProvider.fetchAndLoadTelegramChannel(handle);
+                              if (err != null && mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(err),
+                                    backgroundColor: Colors.red[800],
+                                  ),
+                                );
+                              } else if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Channel products successfully loaded!"),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                              }
+                            },
+                            child: const Text(
+                              "FETCH",
+                              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                            ),
+                          ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
           // 2. Category Chips List
           SizedBox(
             height: 44,
@@ -298,7 +363,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       final isFavorited = _favoritedProductIds.contains(product.id);
 
                       // Fetch price and wholesaler details
-                      final matchingPrices = initialMockPrices.where((p) => p.productRef.id == product.id).toList();
+                      final matchingPrices = searchProvider.allPrices.where((p) => p.productRef.id == product.id).toList();
                       final priceItem = matchingPrices.isNotEmpty ? matchingPrices.first : null;
                       final wholesaler = priceItem?.wholesaler;
 
@@ -441,9 +506,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                   children: [
                                     const Icon(Icons.storefront, size: 13, color: Colors.blueGrey),
                                     const SizedBox(width: 4),
-                                    Text(
-                                      "Sold by: ${wholesaler.name} (${wholesaler.address.split(',').last.trim()})",
-                                      style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                                    Expanded(
+                                      child: Text(
+                                        "Sold by: ${wholesaler.name} (${wholesaler.address.split(',').last.trim()})",
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                                      ),
                                     ),
                                   ],
                                 ),

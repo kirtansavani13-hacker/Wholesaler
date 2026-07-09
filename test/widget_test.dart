@@ -13,6 +13,8 @@ import 'package:wholesale_price_finder/providers/wholesaler_list_provider.dart';
 import 'package:wholesale_price_finder/providers/add_wholesaler_provider.dart';
 import 'package:wholesale_price_finder/services/firestore_service.dart';
 import 'package:wholesale_price_finder/models/product.dart';
+import 'package:wholesale_price_finder/models/price.dart';
+import 'package:wholesale_price_finder/models/wholesaler.dart';
 
 class MockFirebaseAuth extends Fake implements FirebaseAuth {
   @override
@@ -22,6 +24,16 @@ class MockFirebaseAuth extends Fake implements FirebaseAuth {
 class MockFirestoreService extends Fake implements FirestoreService {
   @override
   Stream<List<Product>> streamProducts() => Stream.value([]);
+
+  @override
+  Stream<List<Price>> streamAllPrices() => Stream.value([]);
+
+  @override
+  void setMockData({
+    required List<Product> products,
+    required List<Wholesaler> wholesalers,
+    required List<Price> prices,
+  }) {}
 }
 
 void main() {
@@ -64,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify search hint text or search text field is present
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
     expect(find.byIcon(Icons.search), findsNWidgets(2));
     
     expect(find.text('Search in thousands products'), findsWidgets);
