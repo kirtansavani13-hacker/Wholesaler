@@ -1,53 +1,53 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'wholesaler.dart';
 
 class Price {
   final String id;
-  final DocumentReference wholesalerRef;
-  final DocumentReference productRef;
+  final String wholesalerId;
+  final String productId;
   final double price;
   final String unit;
   final DateTime lastUpdated;
 
   // Optional joined data
-  final Wholesaler? wholesaler;
+  Wholesaler? wholesaler;
 
   Price({
     required this.id,
-    required this.wholesalerRef,
-    required this.productRef,
+    required this.wholesalerId,
+    required this.productId,
     required this.price,
     required this.unit,
     required this.lastUpdated,
     this.wholesaler,
   });
 
-  factory Price.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>? ?? {};
+  factory Price.fromJson(Map<String, dynamic> json) {
     return Price(
-      id: doc.id,
-      wholesalerRef: data['wholesalerId'] as DocumentReference,
-      productRef: data['productId'] as DocumentReference,
-      price: (data['price'] as num?)?.toDouble() ?? 0.0,
-      unit: data['unit'] ?? '',
-      lastUpdated: (data['lastUpdated'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      id: json['id'] ?? '',
+      wholesalerId: json['wholesaler_id'] ?? '',
+      productId: json['product_id'] ?? '',
+      price: json['price'] != null ? (json['price'] as num).toDouble() : 0.0,
+      unit: json['unit'] ?? '',
+      lastUpdated: json['updated_at'] != null ? DateTime.tryParse(json['updated_at']) ?? DateTime.now() : DateTime.now(),
+      wholesaler: json['wholesaler'] != null ? Wholesaler.fromJson(json['wholesaler']) : null,
     );
   }
 
-  Map<String, dynamic> toFirestore() {
+  Map<String, dynamic> toJson() {
     return {
-      'wholesalerId': wholesalerRef,
-      'productId': productRef,
+      'id': id,
+      'wholesaler_id': wholesalerId,
+      'product_id': productId,
       'price': price,
       'unit': unit,
-      'lastUpdated': Timestamp.fromDate(lastUpdated),
+      'updated_at': lastUpdated.toIso8601String(),
     };
   }
 
   Price copyWith({
     String? id,
-    DocumentReference? wholesalerRef,
-    DocumentReference? productRef,
+    String? wholesalerId,
+    String? productId,
     double? price,
     String? unit,
     DateTime? lastUpdated,
@@ -55,8 +55,8 @@ class Price {
   }) {
     return Price(
       id: id ?? this.id,
-      wholesalerRef: wholesalerRef ?? this.wholesalerRef,
-      productRef: productRef ?? this.productRef,
+      wholesalerId: wholesalerId ?? this.wholesalerId,
+      productId: productId ?? this.productId,
       price: price ?? this.price,
       unit: unit ?? this.unit,
       lastUpdated: lastUpdated ?? this.lastUpdated,

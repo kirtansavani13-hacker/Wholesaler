@@ -1,12 +1,11 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class Wholesaler {
   final String id;
   final String name;
   final String phone;
   final String email;
   final String address;
-  final GeoPoint location;
+  final double latitude;
+  final double longitude;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -16,34 +15,37 @@ class Wholesaler {
     required this.phone,
     required this.email,
     required this.address,
-    required this.location,
+    required this.latitude,
+    required this.longitude,
     required this.createdAt,
     required this.updatedAt,
   });
 
-  factory Wholesaler.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>? ?? {};
+  factory Wholesaler.fromJson(Map<String, dynamic> json) {
     return Wholesaler(
-      id: doc.id,
-      name: data['name'] ?? '',
-      phone: data['phone'] ?? '',
-      email: data['email'] ?? '',
-      address: data['address'] ?? '',
-      location: data['location'] as GeoPoint? ?? const GeoPoint(22.3072, 70.8022), // Rajkot, Gujarat default
-      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-      updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      phone: json['phone'] ?? '',
+      email: json['email'] ?? '',
+      address: json['address'] ?? '',
+      latitude: json['latitude'] != null ? (json['latitude'] as num).toDouble() : 22.3072,
+      longitude: json['longitude'] != null ? (json['longitude'] as num).toDouble() : 70.8022,
+      createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at']) ?? DateTime.now() : DateTime.now(),
+      updatedAt: json['updated_at'] != null ? DateTime.tryParse(json['updated_at']) ?? DateTime.now() : DateTime.now(),
     );
   }
 
-  Map<String, dynamic> toFirestore() {
+  Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'name': name,
       'phone': phone,
       'email': email,
       'address': address,
-      'location': location,
-      'createdAt': Timestamp.fromDate(createdAt),
-      'updatedAt': Timestamp.fromDate(updatedAt),
+      'latitude': latitude,
+      'longitude': longitude,
+      'created_at': createdAt.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
     };
   }
 }

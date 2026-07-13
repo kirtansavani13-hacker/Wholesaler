@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:wholesale_price_finder/l10n/app_localizations.dart';
 import 'routes.dart';
-import 'providers/auth_provider.dart';
 import 'providers/product_search_provider.dart';
 import 'providers/wholesaler_list_provider.dart';
 import 'providers/add_wholesaler_provider.dart';
+import 'theme/app_theme.dart';
 
 class LocaleProvider extends ChangeNotifier {
   Locale _locale = const Locale('en');
@@ -32,7 +32,6 @@ class WholesalePriceFinderApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ProductSearchProvider()),
         ChangeNotifierProvider(create: (_) => WholesalerListProvider()),
         ChangeNotifierProvider(create: (_) => AddWholesalerProvider()),
@@ -77,19 +76,8 @@ class WholesalePriceFinderApp extends StatelessWidget {
               Locale('gu'),
             ],
 
-            // Theme Configuration (Material 3 with primary color #1976D2)
-            theme: ThemeData(
-              useMaterial3: true,
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: const Color(0xFF1976D2),
-                primary: const Color(0xFF1976D2),
-                brightness: Brightness.light,
-              ),
-              appBarTheme: const AppBarTheme(
-                elevation: 0,
-                centerTitle: true,
-              ),
-            ),
+            // Theme Configuration (Custom Minimalist Theme)
+            theme: AppTheme.lightTheme,
 
             // Routing
             initialRoute: AppRoutes.home,

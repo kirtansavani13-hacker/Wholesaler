@@ -1,29 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'firebase_options.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 
 void main() async {
-  // Ensure that Flutter widget binding is initialized before native initializations
   WidgetsFlutterBinding.ensureInitialized();
 
-  try {
-    // Initialize Firebase with platform-specific options
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+  await Supabase.initialize(
+    // TODO: Replace with your Supabase URL
+    url: const String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://YOUR_PROJECT_ID.supabase.co'),
+    // TODO: Replace with your Supabase Anon Key
+    anonKey: const String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: 'YOUR_ANON_KEY'),
+  );
 
-    // Enable Firestore's Offline Data Persistence
-    FirebaseFirestore.instance.settings = const Settings(
-      persistenceEnabled: true,
-      cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-    );
-  } catch (e) {
-    debugPrint("Firebase/Firestore Initialization warning: $e");
-    debugPrint("Note: Placeholders are being used. Setup actual Firebase configs to connect.");
-  }
-
-  // Run the application
   runApp(const WholesalePriceFinderApp());
 }

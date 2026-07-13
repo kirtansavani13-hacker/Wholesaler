@@ -4,7 +4,8 @@ import 'package:wholesale_price_finder/l10n/app_localizations.dart';
 import '../models/wholesaler.dart';
 import '../providers/add_wholesaler_provider.dart';
 import '../providers/product_search_provider.dart';
-import '../services/firestore_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../models/price.dart';
 import '../widgets/loading_indicator.dart';
 import '../utils/format_util.dart';
 import 'add_wholesaler_screen.dart'; // import the AddOfferingDialog
@@ -39,12 +40,16 @@ class _EditWholesalerScreenState extends State<EditWholesalerScreen> {
   }
 
   Future<void> _loadWholesalerPrices() async {
-    final firestoreService = FirestoreService();
     final addProvider = Provider.of<AddWholesalerProvider>(context, listen: false);
     final searchProvider = Provider.of<ProductSearchProvider>(context, listen: false);
 
     try {
-      final prices = await firestoreService.fetchPricesForWholesaler(widget.wholesaler.id);
+      final res = await Supabase.instance.client
+          .from('prices')
+          .select('*')
+          .eq('wholesaler_id', widget.wholesaler.id);
+      final prices = (res as List).map((e) => Price.fromJson(e)).toList();
+      
       if (mounted) {
         addProvider.prefillFromWholesaler(widget.wholesaler, prices, searchProvider.allProducts);
         setState(() {

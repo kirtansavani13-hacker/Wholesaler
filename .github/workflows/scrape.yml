@@ -1,0 +1,32 @@
+name: Scheduled Scraper
+
+on:
+  schedule:
+    - cron: '0 2,14 * * *' # Run at 2 AM and 2 PM UTC
+  workflow_dispatch: # Allow manual triggers from Vercel API
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install Dependencies
+        run: |
+          cd scraper
+          pip install -r requirements.txt
+          
+      - name: Run Scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          cd scraper
+          python scraper.py

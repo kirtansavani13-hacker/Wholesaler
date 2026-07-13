@@ -11,18 +11,16 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  firebase_core: ^3.0.0
-  cloud_firestore: ^5.0.2
-  firebase_auth: ^5.0.2
   provider: ^6.1.0
   flutter_typeahead: ^4.3.3
-  google_maps_flutter: ^2.5.0
   geolocator: ^11.0.0
   url_launcher: ^6.2.1
   intl: ^0.20.2
   connectivity_plus: ^5.0.2
-  http: ^1.6.0
   html: ^0.15.6
+  shared_preferences: ^2.2.3
+  supabase_flutter: ^2.16.0
+  google_fonts: ^8.1.0
 
 dev_dependencies:
   flutter_test:

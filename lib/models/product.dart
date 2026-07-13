@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class Product {
   final String id;
   final String name;
@@ -21,26 +19,26 @@ class Product {
     this.hsn,
   });
 
-  factory Product.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>? ?? {};
+  factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
-      id: doc.id,
-      name: data['name'] ?? '',
-      description: data['description'],
-      category: data['category'],
-      imageUrl: data['imageUrl'],
-      mrp: data['mrp'] != null ? (data['mrp'] as num).toDouble() : null,
-      stock: data['stock'] as int?,
-      hsn: data['hsn'],
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      description: json['description'],
+      category: json['category'],
+      imageUrl: json['image_url'] ?? json['imageUrl'],
+      mrp: json['mrp'] != null ? (json['mrp'] as num).toDouble() : null,
+      stock: json['stock'] as int?,
+      hsn: json['hsn'],
     );
   }
 
-  Map<String, dynamic> toFirestore() {
+  Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'name': name,
       if (description != null) 'description': description,
       if (category != null) 'category': category,
-      if (imageUrl != null) 'imageUrl': imageUrl,
+      if (imageUrl != null) 'image_url': imageUrl,
       if (mrp != null) 'mrp': mrp,
       if (stock != null) 'stock': stock,
       if (hsn != null) 'hsn': hsn,

@@ -1,15 +1,19 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+class GeoLocation {
+  final double latitude;
+  final double longitude;
+  const GeoLocation(this.latitude, this.longitude);
+}
 
 class GeocodingService {
-  /// Simulates geocoding an address by converting it to a GeoPoint
+  /// Simulates geocoding an address by converting it to a GeoLocation
   /// deterministically so that different addresses yield different map markers
   /// in the Gujarat area for visual demonstration.
-  static Future<GeoPoint> geocodeAddress(String address) async {
+  static Future<GeoLocation> geocodeAddress(String address) async {
     // Simulate network latency
     await Future.delayed(const Duration(milliseconds: 500));
 
     if (address.trim().isEmpty) {
-      return const GeoPoint(22.3072, 70.8022); // Default to Rajkot, Gujarat
+      return const GeoLocation(22.3072, 70.8022); // Default to Rajkot, Gujarat
     }
 
     // Generate deterministic coordinate offset from the address hash
@@ -22,6 +26,6 @@ class GeocodingService {
     final double lat = 22.3072 + latOffset;
     final double lng = 70.8022 + lngOffset;
 
-    return GeoPoint(lat, lng);
+    return GeoLocation(lat, lng);
   }
 }

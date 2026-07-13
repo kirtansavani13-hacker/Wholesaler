@@ -2,15 +2,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/price.dart';
-import '../services/firestore_service.dart';
+import '../models/wholesaler.dart';
 import '../utils/distance_util.dart';
 
 enum SortOption { priceLowToHigh, priceHighToLow, nearest }
 
 class WholesalerListProvider extends ChangeNotifier {
-  final FirestoreService _firestoreService;
-  StreamSubscription? _pricesSubscription;
   StreamSubscription? _connectivitySubscription;
 
   List<Price> _rawPrices = [];
@@ -33,19 +32,17 @@ class WholesalerListProvider extends ChangeNotifier {
   SortOption get sortOption => _sortOption;
   double get maxPriceFilter => _maxPriceFilter;
 
-  WholesalerListProvider({FirestoreService? firestoreService})
-      : _firestoreService = firestoreService ?? FirestoreService() {
+  WholesalerListProvider() {
     _initConnectivity();
     _initLocation();
   }
 
-  /// Check and listen to network connectivity changes to display offline banner.
   void _initConnectivity() {
     Connectivity().checkConnectivity().then((results) {
       _updateOfflineStatus(results);
     });
 
-    Connectivity().onConnectivityChanged.listen((results) {
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((results) {
       _updateOfflineStatus(results);
     });
   }
@@ -61,7 +58,6 @@ class WholesalerListProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Request GPS permission and fetch the device's current location.
   Future<void> _initLocation() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -91,40 +87,47 @@ class WholesalerListProvider extends ChangeNotifier {
     }
   }
 
-  /// Streams the list of joined price documents for a product and updates the view.
-  void loadWholesalersForProduct(String productId) {
+  Future<void> loadWholesalersForProduct(String productId) async {
     _isLoading = true;
     _activeProductId = productId;
     notifyListeners();
 
-    _pricesSubscription?.cancel();
-    _pricesSubscription = _firestoreService.streamPricesForProduct(productId).listen((prices) {
-      _rawPrices = prices;
-      _isLoading = false;
-      _applySortingAndFiltering();
-    });
+    try {
+      final res = await Supabase.instance.client
+          .from('prices')
+          .select('*, wholesalers(*)')
+          .eq('product_id', productId);
+          
+      _rawPrices = (res as List).map((e) {
+        final price = Price.fromJson(e);
+        if (e['wholesalers'] != null) {
+          price.wholesaler = Wholesaler.fromJson(e['wholesalers']);
+        }
+        return price;
+      }).toList();
+    } catch (e) {
+      print('Error loading wholesalers: $e');
+    }
+
+    _isLoading = false;
+    _applySortingAndFiltering();
   }
 
-  /// Updates the active sort selection and triggers sorting.
   void setSortOption(SortOption option) {
     _sortOption = option;
     _applySortingAndFiltering();
   }
 
-  /// Updates the price ceiling range filter and triggers filtering.
   void setMaxPriceFilter(double maxPrice) {
     _maxPriceFilter = maxPrice;
     _applySortingAndFiltering();
   }
 
-  /// Processes local filtering and sorting based on user selections.
   void _applySortingAndFiltering() {
     List<Price> list = List.from(_rawPrices);
 
-    // Apply Price Slider Filter
     list = list.where((price) => price.price <= _maxPriceFilter).toList();
 
-    // Apply Sorting Options
     if (_sortOption == SortOption.priceLowToHigh) {
       list.sort((a, b) => a.price.compareTo(b.price));
     } else if (_sortOption == SortOption.priceHighToLow) {
@@ -135,14 +138,14 @@ class WholesalerListProvider extends ChangeNotifier {
         final distA = DistanceUtil.calculateDistanceInKm(
           _currentPosition!.latitude,
           _currentPosition!.longitude,
-          a.wholesaler!.location.latitude,
-          a.wholesaler!.location.longitude,
+          a.wholesaler!.latitude,
+          a.wholesaler!.longitude,
         );
         final distB = DistanceUtil.calculateDistanceInKm(
           _currentPosition!.latitude,
           _currentPosition!.longitude,
-          b.wholesaler!.location.latitude,
-          b.wholesaler!.location.longitude,
+          b.wholesaler!.latitude,
+          b.wholesaler!.longitude,
         );
         return distA.compareTo(distB);
       });
@@ -152,20 +155,18 @@ class WholesalerListProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Computes distance from current location to wholesaler for a price offering.
   double getDistanceForPrice(Price price) {
     if (_currentPosition == null || price.wholesaler == null) return -1;
     return DistanceUtil.calculateDistanceInKm(
       _currentPosition!.latitude,
       _currentPosition!.longitude,
-      price.wholesaler!.location.latitude,
-      price.wholesaler!.location.longitude,
+      price.wholesaler!.latitude,
+      price.wholesaler!.longitude,
     );
   }
 
   @override
   void dispose() {
-    _pricesSubscription?.cancel();
     _connectivitySubscription?.cancel();
     super.dispose();
   }
